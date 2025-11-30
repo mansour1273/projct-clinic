@@ -1,6 +1,0 @@
-{
-  "/not-found": "app/not-found.js",
-  "/page": "app/page.js",
-  "/patients/new/page": "app/patients/new/page.js",
-  "/doctors/page": "app/doctors/page.js"
-}
