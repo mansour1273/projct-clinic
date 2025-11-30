@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <title>داشبورد کلینیک فیزیوتراپی</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+    <h1>کلینیک فیزیوتراپی هوشمند</h1>
+    <div class="card">
+        <h2>نوبت‌های امروز - {{ today }}</h2>
+        {% if appointments %}
+        <table>
+            <tr><th>ساعت</th><th>بیمار</th><th>درمان</th><th>اعضا</th></tr>
+            {% for a in appointments %}
+            <tr>
+                <td>{{ a.shift }}</td>
+                <td>{{ a.patient.first_name }} {{ a.patient.last_name }}</td>
+                <td>{{ a.treatment.treatment_type if a.treatment else "—" }}</td>
+                <td>{{ a.treatment.limbs|join(", ") if a.treatment else "—" }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p>امروز نوبت ثبت نشده</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>جستجوی سریع بیمار</h2>
+        <input type="text" id="national_id" placeholder="کد ملی" style="padding:10px; width:200px;">
+        <button class="btn" onclick="search()">جستجو</button>
+        <div id="result"></div>
+    </div>
+
+    <a href="/docs" class="btn">رفتن به APIها</a>
+</div>
+
+<script>
+async function search() {
+    const nid = document.getElementById("national_id").value;
+    if (!nid) return;
+    const res = await fetch(`/api/patients/search?national_id=${nid}`);
+    const data = await res.json();
+    document.getElementById("result").innerHTML = res.ok 
+        ? `<p><strong>${data.first_name} ${data.last_name}</strong> - ${data.phone || "بدون شماره"}</p>`
+        : "<p>بیمار یافت نشد</p>";
+}
+</script>
+</body>
+</html>
